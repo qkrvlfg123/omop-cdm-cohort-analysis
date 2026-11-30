@@ -10,6 +10,8 @@ OMOP Common Data Model(CDM) 형식의 의료 데이터에서 **SQL로 환자 코
 | 도구 | SQL (DuckDB), R (Eunomia, ACHILLES), Python (pandas, matplotlib) |
 | 산출물 | 난이도별 SQL 21개, 코호트 선정 흐름표, 기저 특성표(Table 1), 발생률·층화 분석, ACHILLES DB 특성화 |
 
+처음 읽는 경우 [`docs/학습가이드.md`](docs/학습가이드.md) 가 배경과 실행 순서, 쿼리별 설계 이유, 결과 해석을 순서대로 정리해 둔 문서다.
+
 > **해석 주의** — 이 데이터는 교육용 **합성 데이터**. 아래 수치는 분석 절차를 보여 주기 위한 것이며, 두 약물의 실제 안전성에 대한 근거가 아니다.
 
 ---
@@ -307,7 +309,8 @@ omop-cdm-cohort-analysis/
 │   ├── tables/                 # 쿼리 결과 CSV
 │   ├── figures/                # 그림
 │   └── achilles/               # ACHILLES 결과
-└── docs/design_notes.md        # 설계 결정 정리
+├── docs/design_notes.md        # 설계 결정 정리
+└── docs/학습가이드.md          # 배경·실행 방법·쿼리 해설·자기 점검 문답
 ```
 
 **필요 환경**: R 4.x, Java 17 (Eunomia·ACHILLES가 사용), Python 3.10+
