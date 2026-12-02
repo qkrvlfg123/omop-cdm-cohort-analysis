@@ -3,6 +3,8 @@
 OMOP Common Data Model(CDM) 형식의 의료 데이터에서 **SQL로 환자 코호트를 정의·추출하고, 기저 특성과 결과 발생을 분석**한 프로젝트.
 실제 병원 EMR 대신 누구나 받을 수 있는 공개 데이터(합성 데이터 Eunomia, 비식별 공개본 MIMIC-IV demo)만 사용했다.
 
+**핵심 결과: 환자 2,694명에서 SQL 21개로 신규 사용자 코호트 2,630명을 정의하고, 1년 내 위장관 출혈 누적 발생률 celecoxib 19.7% 대 diclofenac 14.9%(RR 1.32, 95% CI 1.09\~1.59) 산출. 기저 특성 균형(SMD)과 층화로 이 차이가 적응증에 의한 교란임을 확인**
+
 | 항목 | 내용 |
 |---|---|
 | 데이터 | OHDSI **Eunomia GiBleed** (Synthea 합성 환자 2,694명, OMOP CDM v5.3) + 비교용 **MIMIC-IV demo OMOP** (100명) |
