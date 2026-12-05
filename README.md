@@ -18,6 +18,8 @@ OMOP Common Data Model(CDM) 형식의 의료 데이터에서 **SQL로 환자 코
 
 ---
 
+기준과 판단 기록: [`SPEC.md`](SPEC.md) (목표·코호트 정의·규칙·검증 기준 8개) · [`DECISIONS.md`](DECISIONS.md) (판단 기록 13건) · [`results/repro_report.md`](results/repro_report.md) (재실행 일치 확인 결과). 앞의 두 문서는 분석이 끝난 뒤 코드와 기록에서 모아 정리한 사후 문서.
+
 ## 1. 핵심 결과 요약
 
 1. **코호트 구축**: celecoxib 또는 diclofenac 첫 처방 환자 2,694명 중, 선정기준을 적용해 **2,630명**(celecoxib 1,800 / diclofenac 830)을 최종 코호트로 확정했다. 탈락한 64명은 모두 "지표일이 관찰기간 밖"인 경우였다.
@@ -338,6 +340,28 @@ python src/compare_mimic_demo.py # (선택) MIMIC-IV demo 자동 다운로드 �
 # 4) (선택) ACHILLES
 Rscript R/02_achilles.R
 ```
+
+### 재실행 일치
+
+```bash
+# 데이터 없이 되는 범위 - 대조 도구가 조건을 바꿔도 같은 판정을 내는지
+python src/repro_check.py
+
+# 전체 - 코드와 DB 를 임시 폴더에 복사해 SQL·분석을 두 번 돌려 결과 CSV 를 바이트로 비교
+python src/repro_check.py --db data/eunomia_gibleed.duckdb --write-report
+```
+
+seed 를 박는 것이 목적이 아니라 **같은 입력에 같은 결과**가 목적이다. SQL 은 `ORDER BY` 가 없으면 행 순서를 보장하지 않고, 동점 처리나 사전 순회 순서가 결과에 섞이면 재실행에서 표가 흔들린다. 그래서 두 번째 실행은 조건을 하나 바꾼다 - `PYTHONHASHSEED` 를 다른 값으로 두고 임시 폴더 경로도 다르게 둔다.
+
+2026-12-06 실행 결과([`results/repro_report.md`](results/repro_report.md))
+
+| 비교 대상 | 결과 |
+|---|---|
+| `run_sql.py` + `analyze_cohort.py` 2회 실행 | 결과 CSV 22개가 바이트 단위로 일치 |
+| 커밋된 `results/tables` 와의 대조 | CSV 22개 전부 일치 |
+| DB 무결성 | `eunomia_gibleed.duckdb` sha256 기록 |
+
+덮지 못한 범위 - 데이터 준비(Eunomia 다운로드), ACHILLES(Java 17·R 필요), MIMIC 비교(외부 다운로드), 그림 PNG(생성 시각이 바이트에 섞임).
 
 SQL은 DuckDB 문법으로 작성했다. PostgreSQL과 거의 같지만 `DATEDIFF('day', a, b)`, `QUANTILE_CONT`, `FILTER (WHERE ...)` 등 일부는 DBMS에 따라 바꿔야 한다. OHDSI에서는 이 차이를 SqlRender로 자동 변환한다.
 

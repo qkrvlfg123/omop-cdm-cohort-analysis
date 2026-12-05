@@ -1,3 +1,6 @@
+# 재실행 일치를 확인한 버전은 requirements.lock.txt 에 == 로 적어 두었다.
+# 아래는 돌아가는 하한.
+
 duckdb>=1.1
 pandas>=2.0
 numpy>=1.26

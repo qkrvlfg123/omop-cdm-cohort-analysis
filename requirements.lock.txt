@@ -1,0 +1,9 @@
+# 재실행 일치를 확인한 버전 - 2026-12-06, Python 3.14.5, Windows
+# 이 조합에서 결과 CSV 22개가 커밋본과 바이트 단위로 일치했다(results/repro_report.md).
+# requirements.txt 의 하한은 "돌아가는 조건", 이 파일은 "숫자가 재현된 조건"이다.
+# 판단 기록은 DECISIONS.md D13 참고.
+
+duckdb==2.0.0
+pandas==3.0.3
+numpy==2.5.0
+matplotlib==3.11.1
