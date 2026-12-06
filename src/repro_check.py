@@ -123,8 +123,8 @@ def with_data(db, bad, report):
         only_committed = sorted(set(want) - set(a))
         diff = [k for k in sorted(set(want) & set(a)) if want[k] != a[k]]
         if diff:
-            report.append(f"커밋된 results/tables 와 {len(diff)}/{len(want)}개 CSV 가 다름: "
-                          f"{diff[:8]}")
+            bad.append(f"커밋된 results/tables 와 {len(diff)}/{len(want)}개 CSV 가 다름: "
+                       f"{diff[:8]} - 커밋된 결과가 지금 코드의 산출물과 어긋난다")
         else:
             report.append(f"커밋된 results/tables 의 CSV {len(set(want) & set(a))}개와 "
                           "바이트 단위로 일치")

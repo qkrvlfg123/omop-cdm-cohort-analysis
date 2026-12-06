@@ -132,7 +132,10 @@ CASES = [
 #   `check_results.py` 는 코호트 결과(c02·c07·stratified·table1·risk_ratio)만 대조한다.
 #   b01~b04·i01~i03·p01~p07 의 결과는 README 가 수치를 인용하지 않고, CSV 끼리 서로
 #   맞춰 볼 근거도 없다. 다시 계산하려면 Eunomia DB 가 필요하다(`src/run_sql.py`).
-#   DB 를 받아 둔 환경에서는 `python src/run_sql.py` 의 assert 가 이쪽을 덮는다.
+#   DB 를 받아 둔 환경에서는 `python src/run_sql.py` 의 assert 가 이쪽을 덮고,
+#   2026-12-06 부터 `src/repro_check.py --db <DB>` 가 커밋된 CSV 전부(22개)를 다시 만든
+#   결과와 바이트 단위로 대조해 어긋나면 미달로 판정한다. 즉 이 도구가 못 덮을 뿐
+#   저장소 전체로 보면 b03 변조는 DB 가 있는 환경에서 잡힌다.
 #
 # O12 (사건까지 걸린 일수) - 문서가 인용하지 않는 값.
 #   중앙값·최소·최대 일수는 README 에 숫자로 적혀 있지 않고, 사건 수·발생률과 산술적으로

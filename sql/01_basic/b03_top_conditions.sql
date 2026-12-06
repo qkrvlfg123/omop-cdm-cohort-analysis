@@ -23,5 +23,5 @@ FROM condition_occurrence co
 JOIN concept c
   ON c.concept_id = co.condition_concept_id
 GROUP BY c.concept_id, c.concept_name, c.vocabulary_id
-ORDER BY n_persons DESC
+ORDER BY n_persons DESC, n_records DESC, c.concept_id   -- 환자 수가 같을 때 순서가 실행마다 바뀌지 않도록
 LIMIT 20;

@@ -24,7 +24,9 @@ user_quartile AS (
     SELECT
         person_id,
         n_rx,
-        NTILE(4) OVER (ORDER BY n_rx) AS rx_quartile
+        -- person_id 를 함께 정렬 키로 둔다. 처방 건수가 같은 환자가 많아(동점 34개 값)
+        -- 정렬 키가 n_rx 뿐이면 경계에 걸친 환자의 사분위가 실행마다 바뀔 수 있다.
+        NTILE(4) OVER (ORDER BY n_rx, person_id) AS rx_quartile
     FROM (SELECT person_id, COUNT(*) AS n_rx FROM drug_exposure GROUP BY person_id) t
 )
 SELECT

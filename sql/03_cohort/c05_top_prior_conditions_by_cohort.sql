@@ -44,4 +44,5 @@ FROM ranked r
 JOIN cohort_size s ON s.cohort_definition_id = r.cohort_definition_id
 JOIN concept cn    ON cn.concept_id = r.condition_concept_id
 WHERE r.rank_in_cohort <= 10
-ORDER BY r.cohort_definition_id, r.rank_in_cohort;
+ORDER BY r.cohort_definition_id, r.rank_in_cohort,
+         r.n_persons DESC, r.condition_concept_id;   -- RANK 가 같은 행의 순서를 고정
