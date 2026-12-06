@@ -47,8 +47,13 @@ def read_table(name):
 
 
 def num(text):
-    """'1,800' '19.7%' '36.6%)' 같은 표기에서 숫자만 꺼낸다."""
-    return float(re.sub(r"[^0-9.\-]", "", str(text).replace(",", "")))
+    """'1,800' '19.7%' '36.6%)' 같은 표기에서 숫자만 꺼낸다.
+
+    README 는 음수에 유니코드 마이너스(U+2212 '−')를 쓰고 CSV 는 ASCII '-' 를 쓴다.
+    먼저 ASCII 로 맞춘다. 이 변환이 없으면 '−0.04' 가 +0.04 로 읽혀 부호가 사라진다.
+    """
+    t = str(text).replace("−", "-").replace("–", "-").replace(",", "")
+    return float(re.sub(r"[^0-9.\-]", "", t))
 
 
 def smd_binary(p1, p2):
@@ -237,6 +242,72 @@ def main():
            f"README 특성표 {label}: 비율이 CSV 와 다르다")
         ok(near(num(smd), num(src["SMD"]), 0.006),
            f"README 특성표 {label}: SMD {smd} 가 CSV 값 {src['SMD']} 과 다르다")
+
+    # 과거력 이외의 줄(여성·365일 내 병용약)과 평균±SD 줄, 그리고 4.4 결과 발생 표.
+    # 위의 대조는 "과거력:" 으로 시작하는 줄만 봤다. 그래서 '365일 내 아세트아미노펜
+    # 125' 같은 값을 README 에서 바꿔도 아무 검사가 잡지 못했다. 2026-12-06 에 넣었다.
+    def t1_find(label):
+        """CSV 의 특성 이름이 README 쪽보다 길다(', n (%)' · ' (세)'). 그 차이를 지운다."""
+        def norm(x):
+            return (x.replace(", n (%)", "").replace(" (세)", "")
+                     .replace("(N)", "").strip())
+        want = norm(label)
+        for r in t1:
+            if norm(r["특성"]) == want:
+                return r
+        return None
+
+    np_row = re.compile(r"^\| (여성|365일 내 [^|]+?) \| ([\d,]+) \(([\d.]+)%\) \| "
+                        r"([\d,]+) \(([\d.]+)%\) \| \*{0,2}(−?-?[\d.]+)\*{0,2} \|", re.M)
+    nrows = np_row.findall(readme)
+    ok(len(nrows) >= 4, f"README 특성표에서 여성·병용약 줄을 4줄 이상 찾지 못했다 ({len(nrows)}줄)")
+    for (label, kc, pc, kd, pd_, smd) in nrows:
+        src = t1_find(label)
+        ok(src is not None, f"README 특성표의 '{label}' 가 CSV 에 없다")
+        if src is None:
+            continue
+        ok(num(kc) == num(src["celecoxib"].split("(")[0])
+           and num(kd) == num(src["diclofenac"].split("(")[0]),
+           f"README 특성표 {label}: 환자 수가 CSV 와 다르다")
+        ok(near(pc, num(src["celecoxib"].split("(")[1]), 0.06)
+           and near(pd_, num(src["diclofenac"].split("(")[1]), 0.06),
+           f"README 특성표 {label}: 비율이 CSV 와 다르다")
+        ok(near(num(smd), num(src["SMD"]), 0.006),
+           f"README 특성표 {label}: SMD {smd} 가 CSV 값 {src['SMD']} 과 다르다")
+
+    sd_row = re.compile(r"^\| ([^|]*평균 ± SD) \| ([\d.]+) ± ([\d.]+) \| "
+                        r"([\d.]+) ± ([\d.]+) \| \*{0,2}(−?-?[\d.]+)\*{0,2} \|", re.M)
+    srows = sd_row.findall(readme)
+    ok(len(srows) >= 2, f"README 특성표에서 평균±SD 줄을 2줄 이상 찾지 못했다 ({len(srows)}줄)")
+    for (label, mc, sc, md, sdd, smd) in srows:
+        src = t1_find(label)
+        ok(src is not None, f"README 특성표의 '{label}' 가 CSV 에 없다")
+        if src is None:
+            continue
+        for col, m, sdv in (("celecoxib", mc, sc), ("diclofenac", md, sdd)):
+            cm, cs = [x.strip() for x in src[col].split("±")]
+            ok(near(m, cm, 0.06) and near(sdv, cs, 0.06),
+               f"README 특성표 {label} {col}: {m} ± {sdv} != CSV {cm} ± {cs}")
+        ok(near(num(smd), num(src["SMD"]), 0.006),
+           f"README 특성표 {label}: SMD {smd} 가 CSV 값 {src['SMD']} 과 다르다")
+
+    # 4.4 결과 발생 표
+    inc_row = re.compile(r"^\| (celecoxib|diclofenac) \| ([\d,]+) \| ([\d,]+) \| "
+                         r"([\d.]+)% \| ([\d,.]+) \| ([\d,.]+) \|", re.M)
+    irows = inc_row.findall(readme)
+    ok(len(irows) == 2, f"README 결과 발생 표를 2줄로 찾지 못했다 ({len(irows)}줄)")
+    for (coh, npers, nev, cum, py, rate) in irows:
+        r = inc[coh]
+        ok(num(npers) == int(r["n_persons"]),
+           f"README 결과 발생 {coh}: 환자 수 {npers} != CSV {r['n_persons']}")
+        ok(num(nev) == int(float(r["n_events"])),
+           f"README 결과 발생 {coh}: 사건 수 {nev} != CSV {r['n_events']}")
+        ok(near(cum, r["cumulative_incidence_pct"], 0.06),
+           f"README 결과 발생 {coh}: 누적 발생률 {cum} != CSV {r['cumulative_incidence_pct']}")
+        ok(near(num(py), num(r["person_years"]), 0.06),
+           f"README 결과 발생 {coh}: 인년 {py} != CSV {r['person_years']}")
+        ok(near(num(rate), num(r["rate_per_1000_py"]), 0.06),
+           f"README 결과 발생 {coh}: 1,000인년당 {rate} != CSV {r['rate_per_1000_py']}")
 
     if bad:
         print(f"어긋난 항목 {len(bad)}건 (검사 {checks}개)")
