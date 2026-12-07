@@ -20,3 +20,7 @@ __pycache__/
 
 # R 패키지가 실패 시 남기는 오류 보고서
 errorReport*.txt
+
+# 시각화 보고서 PDF 의 중간 산출물
+docs/시각화보고서.html
+docs/_pdf_img/

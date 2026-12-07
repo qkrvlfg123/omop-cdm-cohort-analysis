@@ -309,6 +309,41 @@ def main():
         ok(near(num(rate), num(r["rate_per_1000_py"]), 0.06),
            f"README 결과 발생 {coh}: 1,000인년당 {rate} != CSV {r['rate_per_1000_py']}")
 
+    # ── 4. 시각화 보고서 (docs/시각화보고서.md) ────────────────────
+    # 그림 설명은 수치를 사람이 옮겨 적는 자리라 가장 쉽게 어긋난다. README 와 같은 값을
+    # 쓰기로 했으므로 결과 CSV 로 바로 대조한다.
+    viz = (ROOT / "docs" / "시각화보고서.md").read_text(encoding="utf-8")
+
+    def every_viz(pattern, wants, tol, label):
+        hits = re.findall(pattern, viz)
+        ok(bool(hits), f"시각화보고서에서 {label} 문장을 찾지 못했다")
+        for hit in hits:
+            got = hit if isinstance(hit, tuple) else (hit,)
+            for g, w in zip(got, wants):
+                ok(near(g, w, tol), f"시각화보고서 {label}: {g} != 결과 {w}")
+
+    no_ulcer = by_stratum["궤양 과거력 없음"]
+    every_viz(r"celecoxib (\d+,\d+)명 대 diclofenac (\d+)명",
+              [n_c, n_d], 0.001, "집단 크기")
+    every_viz(r"전체에서는 celecoxib 가 높고\((\d+\.\d)% 대 (\d+\.\d)%\)",
+              [pct_c, pct_d], 0.06, "보정 전 발생률")
+    every_viz(r"과거력 없는 층에서는 낮음\((\d+\.\d)% 대 (\d+\.\d)%\)",
+              [no_ulcer["celecoxib"]["risk_pct"], no_ulcer["diclofenac"]["risk_pct"]], 0.06,
+              "층화 발생률(과거력 없음)")
+    every_viz(r"보정 전 위험도비 (\d+\.\d+) 가 층을 고정하면 Mantel-Haenszel (\d+\.\d+)",
+              [rr_sum["crude_risk_ratio"], rr_sum["mantel_haenszel_risk_ratio_by_prior_peptic_ulcer"]], 0.01,
+              "보정 전·후 위험도비")
+    every_viz(r"방향이 반대\((\d+\.\d+) 과 (\d+\.\d+)\)",
+              [by_stratum["궤양 과거력 없음"]["celecoxib"]["risk_ratio_cele_vs_diclo"],
+               by_stratum["궤양 과거력 있음"]["celecoxib"]["risk_ratio_cele_vs_diclo"]], 0.01,
+              "층별 위험도비")
+    every_viz(r"탈락 (\d+)명", [excluded], 0.001, "탈락 환자 수")
+
+    # 그림을 빠뜨리지 않았는지 - 저장소의 PNG 수와 문서가 넣은 수를 센다
+    n_png = len(list((ROOT / "results" / "figures").glob("*.png")))
+    ok(viz.count("![") == n_png,
+       f"보고서가 넣은 그림 {viz.count(chr(33) + chr(91))}장이 저장소의 {n_png}장과 다르다")
+
     if bad:
         print(f"어긋난 항목 {len(bad)}건 (검사 {checks}개)")
         for b in bad:

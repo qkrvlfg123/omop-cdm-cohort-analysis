@@ -111,6 +111,21 @@ def m_time_to_event_median(tmp):
 
 
 # (ID, 바꾼 내용, 적용 함수, 기대)
+def m_viz_stratified(tmp):
+    """시각화 보고서의 층화 발생률을 9.8 -> 10.8 로 바꾼다."""
+    patch(tmp, "docs/시각화보고서.md", "낮음(9.8% 대 14.5%)", "낮음(10.8% 대 14.5%)")
+
+
+def m_viz_mh(tmp):
+    """시각화 보고서의 Mantel-Haenszel 값을 1.02 -> 1.22 로 바꾼다."""
+    patch(tmp, "docs/시각화보고서.md", "Mantel-Haenszel 1.02", "Mantel-Haenszel 1.22")
+
+
+def m_viz_figure_dropped(tmp):
+    """그림 한 장을 보고서에서 뺀다. 장수 대조가 잡아야 한다."""
+    patch(tmp, "docs/시각화보고서.md", "![그림 1](../results/figures/fig1_attrition.png)", "")
+
+
 CASES = [
     ("O01", "README 핵심 결과의 발생률", m_readme_incidence, "잡힘"),
     ("O02", "README 층화 표의 위험도비", m_readme_stratified_rr, "잡힘"),
@@ -124,6 +139,9 @@ CASES = [
     ("O10", "특성표의 과거력 환자 수", m_table1_count, "잡힘"),
     ("O11", "기초 쿼리 결과(b03) 한 값", m_basic_query_result, "덮이지 않음"),
     ("O12", "사건까지 걸린 일수 중앙값", m_time_to_event_median, "덮이지 않음"),
+    ("O13", "시각화 보고서의 층화 발생률", m_viz_stratified, "잡힘"),
+    ("O14", "시각화 보고서의 Mantel-Haenszel 값", m_viz_mh, "잡힘"),
+    ("O15", "시각화 보고서에서 그림 한 장 삭제", m_viz_figure_dropped, "잡힘"),
 ]
 
 # 기대를 "덮이지 않음" 으로 둔 두 사례의 근거.
@@ -147,7 +165,10 @@ CASES = [
 
 def repo_files():
     """추적 파일 + 아직 커밋하지 않은 파일(이 스크립트 자신 포함)."""
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--cached", "--others",
+    # core.quotepath=off 가 없으면 git 이 한글 파일 이름을 따옴표로 감싸 돌려주고,
+    # 그 이름은 실제 파일과 맞지 않아 복사에서 조용히 빠진다.
+    r = subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotepath=off",
+                        "ls-files", "--cached", "--others",
                         "--exclude-standard"], capture_output=True, text=True, encoding="utf-8")
     if r.returncode == 0 and r.stdout.strip():
         return [f for f in r.stdout.splitlines() if f.strip()]
