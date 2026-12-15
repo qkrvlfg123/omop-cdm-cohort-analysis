@@ -196,10 +196,10 @@ def main():
         lines += [
             "## 덮지 못한 범위", "",
             "- 데이터 준비(`R/01_setup_eunomia.R`)는 Eunomia 가 외부에서 내려받는 단계라 비교 "
-            "대상이 아님. 대신 DB 파일의 sha256 을 위에 적어 둠.",
-            "- ACHILLES(`R/02_achilles.R`)는 Java 17 과 R 환경이 필요해 넣지 않음.",
+            "대상이 아님. 대신 DB 파일의 sha256 을 위에 적어 둔다.",
+            "- ACHILLES(`R/02_achilles.R`)는 Java 17 과 R 환경이 필요해 넣지 않는다.",
             "- MIMIC-IV demo 비교(`compare_mimic_demo.py`)는 외부 다운로드가 필요해 제외.",
-            "- 그림(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않음.",
+            "- 그림(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않는다.",
             "", ]
         out.write_text("\n".join(lines), encoding="utf-8")
         print(f"\n기록: {out}")
