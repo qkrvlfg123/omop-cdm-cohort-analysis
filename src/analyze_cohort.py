@@ -1,12 +1,12 @@
 """
-analyze_cohort.py — SQL 로 뽑은 코호트를 요약(Table 1)하고 그림을 그린다.
+analyze_cohort.py — SQL 로 뽑은 코호트를 요약(Table 1)하고 그림을 그립니다.
 
 실행:  python src/analyze_cohort.py      (프로젝트 루트에서)
 
 역할 분담과 그 이유
-- 코호트 구성원과 변수 정의는 전부 SQL(sql/03_cohort)이 결정한다.
-- 파이썬은 SQL 결과(환자당 1행 테이블)를 받아 통계 요약과 시각화만 한다.
-  → 데이터 추출 로직이 한 곳(SQL)에만 있어야 검증·재현이 쉽다.
+- 코호트 구성원과 변수 정의는 전부 SQL(sql/03_cohort)이 결정합니다.
+- 파이썬은 SQL 결과(환자당 1행 테이블)를 받아 통계 요약과 시각화만 합니다.
+  → 데이터 추출 로직이 한 곳(SQL)에만 있어야 검증·재현이 쉽습니다.
 
 산출물
 - results/tables/table1_baseline.csv        기저 특성표 + 표준화 평균차(SMD)
@@ -27,14 +27,15 @@ FIG_DIR = ROOT / "results" / "figures"
 TAB_DIR = ROOT / "results" / "tables"
 
 # ---- 그림 공통 스타일 -------------------------------------------------------
-# 색은 "약물(집단)"에 고정한다: 어느 그림에서든 celecoxib=파랑, diclofenac=주황.
-# 그림마다 색이 바뀌면 읽는 사람이 범례를 매번 다시 확인해야 한다.
+# 색은 "약물(집단)"에 고정합니다: 어느 그림에서든 celecoxib=파랑, diclofenac=주황.
+# 그림마다 색이 바뀌면 읽는 사람이 범례를 매번 다시 확인해야 합니다.
 COLORS = {"celecoxib": "#2a78d6", "diclofenac": "#eb6834"}
 COHORTS = ["celecoxib", "diclofenac"]
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 
 plt.rcParams.update({
-    "font.family": "Malgun Gothic",      # 한글 글꼴(윈도우 기본). 없으면 한글이 깨진다.
+    "font.family": ["Malgun Gothic", "AppleGothic", "NanumGothic",
+                    "Noto Sans CJK KR", "DejaVu Sans"],      # 한글 글꼴(윈도우 기본). 없으면 한글이 깨집니다.
     "axes.unicode_minus": False,         # 음수 부호 깨짐 방지
     "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "savefig.facecolor": "#fcfcfb",
     "axes.edgecolor": GRID, "axes.labelcolor": MUTED, "text.color": INK,
@@ -59,8 +60,8 @@ def smd(x1: pd.Series, x2: pd.Series, binary: bool) -> float:
     """표준화 평균차(Standardized Mean Difference).
 
     두 집단의 차이를 표준편차 단위로 나타낸 값.
-    - p-value 는 표본이 크면 사소한 차이에도 작아지지만, SMD 는 표본 크기와 무관하다.
-      그래서 RWE 연구에서는 집단 간 균형을 p-value 가 아닌 SMD 로 본다.
+    - p-value 는 표본이 크면 사소한 차이에도 작아지지만, SMD 는 표본 크기와 무관합니다.
+      그래서 RWE 연구에서는 집단 간 균형을 p-value 가 아닌 SMD 로 봅니다.
     - 관례: |SMD| > 0.1 이면 "의미 있는 불균형"(교란 가능성)으로 판단.
     """
     m1, m2 = x1.mean(), x2.mean()
@@ -73,12 +74,12 @@ def smd(x1: pd.Series, x2: pd.Series, binary: bool) -> float:
 
 
 def kaplan_meier(time: np.ndarray, event: np.ndarray) -> pd.DataFrame:
-    """Kaplan-Meier 추정으로 누적 발생률(1 - 생존확률)을 계산한다.
+    """Kaplan-Meier 추정으로 누적 발생률(1 - 생존확률)을 계산합니다.
 
     단순 비율(사건 수 / 환자 수) 대신 KM 을 쓰는 이유
     - 추적이 중간에 끝난 환자(중도절단: 관찰기간 종료)는 "그 시점까지는 사건이 없었다"는
-      정보만 준다. KM 은 각 시점에서 '아직 추적 중인 사람(risk set)'만 분모로 써서
-      이 정보를 버리지도, 과대평가하지도 않는다.
+      정보만 줍니다. KM 은 각 시점에서 '아직 추적 중인 사람(risk set)'만 분모로 써서
+      이 정보를 버리지도, 과대평가하지도 않습니다.
     - 원리: S(t) = Π (1 - d_i / n_i)   (d_i = t_i 시점 사건 수, n_i = t_i 직전 추적 중 인원)
     라이브러리(lifelines) 대신 직접 구현한 이유: 원리를 설명할 수 있도록.
     """
@@ -163,7 +164,7 @@ def main():
         ax.set_xlabel("지표일 연령 (세)")
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("집단 내 비율 (%)")
-    fig.suptitle("그림 2. 지표일 연령 분포는 두 집단이 거의 같다", x=0.01, ha="left",
+    fig.suptitle("그림 2. 지표일 연령 분포 — 두 집단 거의 같음", x=0.01, ha="left",
                  fontweight="bold", fontsize=12.5)
     fig.tight_layout()
     save(fig, "fig2_age_distribution.png")
@@ -191,7 +192,7 @@ def main():
     ax.set_xlabel("집단 내 해당 환자 비율 (%)")
     ax.grid(axis="y", visible=False)
     ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(0.9, 0.02))
-    ax.set_title("그림 3. 기저 특성 비교: celecoxib 군에 위장관 질환 과거력이 2배 이상 많다\n"
+    ax.set_title("그림 3. 기저 특성 비교 — celecoxib 군에 위장관 질환 과거력 2배 이상\n"
                  "(굵은 SMD = |SMD| > 0.1, 집단 간 불균형)", fontsize=11.5)
     save(fig, "fig3_baseline_balance.png")
 
@@ -216,7 +217,7 @@ def main():
 
     # -------------------------------------------------------------------------
     # 층화 분석: 소화성 궤양 과거력 유무로 나눠서 다시 비교
-    #   그림 3 에서 가장 불균형이 컸던 변수(=교란 의심 변수)로 층을 나눈다.
+    #   그림 3 에서 가장 불균형이 컸던 변수(=교란 의심 변수)로 층을 나눕니다.
     # -------------------------------------------------------------------------
     df["stratum"] = np.where(df["prior_peptic_ulcer"] == 1, "궤양 과거력 있음", "궤양 과거력 없음")
     strat = (df.groupby(["stratum", "cohort_name"])["event"]
@@ -226,9 +227,9 @@ def main():
     strat = pd.concat([overall, strat], ignore_index=True)
     strat["risk_pct"] = (100 * strat["n_events"] / strat["n_persons"]).round(1)
     # 위험도비(Risk Ratio, RR) = celecoxib 누적 발생률 / diclofenac 누적 발생률  (1 보다 크면 celecoxib 쪽이 높음)
-    #   - 반올림한 백분율이 아니라 사건 수·환자 수 원값으로 계산한다.
+    #   - 반올림한 백분율이 아니라 사건 수·환자 수 원값으로 계산합니다.
     #   - 95% 신뢰구간: log(RR) 의 정규근사. SE = sqrt(1/a - 1/n1 + 1/c - 1/n0)
-    #   - Cox 모형의 위험비(Hazard Ratio)와는 다른 지표다. 여기서는 1년 누적 발생률의 비만 본다.
+    #   - Cox 모형의 위험비(Hazard Ratio)와는 다른 지표입니다. 여기서는 1년 누적 발생률의 비만 봅니다.
     ev = strat.pivot(index="stratum", columns="cohort_name", values="n_events")
     n = strat.pivot(index="stratum", columns="cohort_name", values="n_persons")
     rr = (ev["celecoxib"] / n["celecoxib"]) / (ev["diclofenac"] / n["diclofenac"])
@@ -240,8 +241,8 @@ def main():
     print("\n[층화 분석]\n", strat.to_string(index=False))
 
     # Mantel-Haenszel 공통 위험도비: 층(궤양 과거력 유무)을 고정한 채 두 약을 비교한 요약값.
-    #   보정 전 RR 과 비교하면 '궤양 과거력' 하나가 차이를 얼마나 설명하는지 볼 수 있다.
-    #   단, 두 층의 RR 방향이 반대이므로(효과 변경) 하나의 값으로 요약하는 데에는 한계가 있다.
+    #   보정 전 RR 과 비교하면 '궤양 과거력' 하나가 차이를 얼마나 설명하는지 볼 수 있습니다.
+    #   단, 두 층의 RR 방향이 반대이므로(효과 변경) 하나의 값으로 요약하는 데에는 한계가 있습니다.
     layers = [s for s in rr.index if s != "전체 (보정 전)"]
     tot = n.loc[layers].sum(axis=1)
     mh = ((ev.loc[layers, "celecoxib"] * n.loc[layers, "diclofenac"] / tot).sum()
@@ -266,8 +267,8 @@ def main():
     ax.set_ylabel("1년 내 위장관 출혈 발생률 (%)")
     ax.grid(axis="x", visible=False)
     ax.legend(frameon=False, loc="upper left")
-    ax.set_title("그림 5. 궤양 과거력으로 층화하면 결과가 달라진다\n"
-                 "(과거력 없는 층에서는 celecoxib 가 오히려 낮음)", fontsize=11.5)
+    ax.set_title("그림 5. 궤양 과거력 층화 시 결과 역전\n"
+                 "(과거력 없는 층에서 celecoxib 가 더 낮음)", fontsize=11.5)
     save(fig, "fig5_stratified_incidence.png")
 
 

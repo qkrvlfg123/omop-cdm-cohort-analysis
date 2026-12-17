@@ -8,7 +8,7 @@
 --
 -- 프레임(ROWS BETWEEN) 을 명시하는 이유 :
 --   ORDER BY 만 쓰면 기본 프레임이 RANGE ... CURRENT ROW 라서 정렬 키가 같은 행이
---   한꺼번에 더해진다. 의도를 분명히 하려고 ROWS 프레임을 직접 적는다.
+--   한꺼번에 더해집니다. 의도를 분명히 하려고 ROWS 프레임을 직접 적습니다.
 --
 -- 예제 A (이 쿼리) : 연도별 NSAID 코호트 신규 진입자 수, 누적 인원, 3년 이동평균
 -- =============================================================================
@@ -24,8 +24,8 @@ user_quartile AS (
     SELECT
         person_id,
         n_rx,
-        -- person_id 를 함께 정렬 키로 둔다. 처방 건수가 같은 환자가 많아(동점 34개 값)
-        -- 정렬 키가 n_rx 뿐이면 경계에 걸친 환자의 사분위가 실행마다 바뀔 수 있다.
+        -- person_id 를 함께 정렬 키로 둡니다. 처방 건수가 같은 환자가 많아(동점 34개 값)
+        -- 정렬 키가 n_rx 뿐이면 경계에 걸친 환자의 사분위가 실행마다 바뀔 수 있습니다.
         NTILE(4) OVER (ORDER BY n_rx, person_id) AS rx_quartile
     FROM (SELECT person_id, COUNT(*) AS n_rx FROM drug_exposure GROUP BY person_id) t
 )
@@ -35,7 +35,7 @@ SELECT
     -- 누적합: 첫 해부터 현재 행까지
     SUM(y.n_new_users) OVER (ORDER BY y.index_year
                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_users,
-    -- 3년 이동평균: 직전 2개 행 + 현재 행 (연도별 들쭉날쭉함을 완화해 추세를 본다)
+    -- 3년 이동평균: 직전 2개 행 + 현재 행 (연도별 들쭉날쭉함을 완화해 추세를 봅니다)
     ROUND(AVG(y.n_new_users) OVER (ORDER BY y.index_year
                                    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS moving_avg_3rows,
     -- 직전 행 대비 증감

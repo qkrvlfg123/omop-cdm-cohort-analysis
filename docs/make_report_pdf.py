@@ -2,9 +2,9 @@
 """docs/시각화보고서.md -> docs/시각화보고서.html -> docs/시각화보고서.pdf (OMOP)
 
 실행:  python docs/make_report_pdf.py
-PDF 는 Chrome 의 print-to-pdf 로 만든다. 의존성 없음(표준 라이브러리 + Chrome).
+PDF 는 Chrome 의 print-to-pdf 로 만듭니다. 의존성 없음(표준 라이브러리 + Chrome).
 
-그림 경로는 마크다운이 docs/ 기준으로 쓰고 있으므로 그대로 쓴다.
+그림 경로는 마크다운이 docs/ 기준으로 쓰고 있으므로 그대로 씁니다.
 """
 import html as _html
 import re
@@ -17,7 +17,7 @@ MD = DOCS / "시각화보고서.md"
 HTML = DOCS / "시각화보고서.html"
 PDF = DOCS / "시각화보고서.pdf"
 
-# 그림을 PDF 에 넣기 전에 줄이는 상한. CSS 가 높이를 145mm 로 묶으므로 그 이상은 보이지 않는다.
+# 그림을 PDF 에 넣기 전에 줄이는 상한. CSS 가 높이를 145mm 로 묶으므로 그 이상은 보이지 않습니다.
 MAX_W, MAX_H = 1800, 1700
 
 CHROME_CANDIDATES = [
@@ -50,8 +50,8 @@ th { background: #eef3f8; font-weight: 700; }
 tr:nth-child(even) td { background: #fafbfd; }
 figure { margin: 10px 0 14px; page-break-inside: avoid; }
 figure .cap { font-size: 9.2pt; font-weight: 700; color: #2f4858; margin-bottom: 5px; }
-/* 세로로 긴 그림은 높이를 묶는다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
-   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버린다(그림 11·22·26·35·36·40). */
+/* 세로로 긴 그림은 높이를 묶습니다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
+   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버립니다(그림 11·22·26·35·36·40). */
 img { display: block; max-width: 100%; max-height: 145mm; width: auto; height: auto;
       margin: 0 auto; border: 1px solid #dde4ec; }
 code { font-family: Consolas,'Courier New',monospace; font-size: 9pt;
@@ -71,7 +71,7 @@ BOX = re.compile(r"[┌┐└┘├┤┬┴┼]")
 
 
 def inline(text):
-    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않는다."""
+    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않습니다."""
     slots = []
 
     def stash(m):
@@ -98,16 +98,16 @@ def is_sep(line):
 
 
 def shrink(md):
-    """PDF 에 넣을 그림만 줄여 둔다. 저장소의 원본 PNG 는 건드리지 않는다.
+    """PDF 에 넣을 그림만 줄여 둡니다. 저장소의 원본 PNG 는 건드리지 않습니다.
 
     CSS 가 그림 높이를 145mm 로 묶으므로 원본 해상도를 그대로 넣으면 보이지 않는 화소까지
-    PDF 에 들어가 파일이 커진다(줄이기 전 14.7MB). Pillow 가 없으면 원본을 그대로 쓰고
-    그 사실을 알린다 - 조용히 건너뛰지 않는다.
+    PDF 에 들어가 파일이 커집니다(줄이기 전 14.7MB). Pillow 가 없으면 원본을 그대로 쓰고
+    그 사실을 알립니다 - 조용히 건너뛰지 않습니다.
     """
     try:
         from PIL import Image
     except ImportError:
-        print("Pillow 가 없어 그림을 줄이지 않는다. PDF 가 커진다.")
+        print("Pillow 가 없어 그림을 줄이지 않습니다. PDF 가 커집니다.")
         return md
     cache = DOCS / "_pdf_img"
     cache.mkdir(exist_ok=True)
@@ -116,7 +116,7 @@ def shrink(md):
     for rel in sorted(set(r for r in links if r.endswith(".png"))):
         src = (DOCS / rel).resolve()
         if not src.is_file():
-            sys.exit("그림이 없다: %s" % rel)
+            sys.exit("그림이 없습니다: %s" % rel)
         dst = cache / (src.parent.parent.name + "_" + src.name)
         im = Image.open(src)
         w, h = im.size
@@ -131,10 +131,10 @@ def shrink(md):
 
 
 def unwrap(md):
-    """줄바꿈으로 감싸 쓴 문단을 한 줄로 잇는다.
+    """줄바꿈으로 감싸 쓴 문단을 한 줄로 잇습니다.
 
-    README 는 한 문단을 여러 줄에 나눠 쓴다. 줄마다 문단으로 바꾸면 **굵게** 가 줄을
-    넘을 때 별표가 그대로 보이고, 문단 사이가 줄마다 벌어진다.
+    README 는 한 문단을 여러 줄에 나눠 씁니다. 줄마다 문단으로 바꾸면 **굵게** 가 줄을
+    넘을 때 별표가 그대로 보이고, 문단 사이가 줄마다 벌어집니다.
     """
     starts = ("#", ">", "|", "!", "-", "*", "+", "`")
 
@@ -219,7 +219,7 @@ def convert(md):
             ))
             continue
 
-        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 한다
+        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 합니다
         cap = None
         if line.startswith("**[") and i + 1 < len(lines):
             nxt = i + 1
@@ -280,7 +280,7 @@ def find_chrome():
     for c in CHROME_CANDIDATES:
         if Path(c).exists():
             return c
-    sys.exit("Chrome 을 찾지 못했다. CHROME_CANDIDATES 에 경로를 추가할 것.")
+    sys.exit("Chrome 을 찾지 못했습니다. CHROME_CANDIDATES 에 경로를 추가할 것.")
 
 
 def main():

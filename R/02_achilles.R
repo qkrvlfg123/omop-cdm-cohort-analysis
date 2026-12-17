@@ -1,6 +1,6 @@
 # =============================================================================
 # 02_achilles.R
-# 목적: OHDSI ACHILLES 로 CDM 데이터베이스 전체를 특성화(characterization)한다.
+# 목적: OHDSI ACHILLES 로 CDM 데이터베이스 전체를 특성화(characterization)합니다.
 #
 # ACHILLES
 #   (Automated Characterization of Health Information at Large-scale Longitudinal
@@ -8,13 +8,13 @@
 #   - CDM 테이블 전체를 훑어 수백 개의 표준 요약 통계를 자동으로 계산하는 OHDSI 공식 R 패키지.
 #     예) 성별·출생연도 분포, 진단/약물별 환자 수, 관찰기간 길이 분포 등.
 #   - 병원이 CDM 을 구축(ETL)한 뒤 "변환이 제대로 됐는지" 확인하는 첫 단계로 쓰이고,
-#     결과는 ATLAS 의 Data Sources 화면에 그대로 표시된다.
+#     결과는 ATLAS 의 Data Sources 화면에 그대로 표시됩니다.
 #   - 내가 sql/01_basic, 02_intermediate 에서 손으로 짠 요약 쿼리를
-#     표준화·자동화한 도구라고 이해하면 된다. → 내 SQL 결과와 숫자를 교차검증하는 데도 사용.
+#     표준화·자동화한 도구라고 이해하면 됩니다. → 내 SQL 결과와 숫자를 교차검증하는 데도 사용.
 #
 # 동작 방식: 분석 하나 = analysis_id 하나. 결과는 achilles_results 테이블에
-#   (analysis_id, stratum_1..5, count_value) 형태의 "긴 표"로 쌓인다.
-#   stratum 의 의미는 analysis_id 마다 다르다(예: 2번 분석의 stratum_1 = gender_concept_id).
+#   (analysis_id, stratum_1..5, count_value) 형태의 "긴 표"로 쌓입니다.
+#   stratum 의 의미는 analysis_id 마다 다릅니다(예: 2번 분석의 stratum_1 = gender_concept_id).
 #
 # 실행: Rscript R/02_achilles.R      (Java 필요. JAVA_HOME 환경변수 설정)
 # =============================================================================
@@ -26,13 +26,13 @@ ach_db  <- "data/eunomia_achilles.sqlite"
 out_dir <- "results/achilles"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-# ACHILLES 전용으로 같은 GiBleed 데이터를 SQLite 파일로 한 벌 더 만든다.
+# ACHILLES 전용으로 같은 GiBleed 데이터를 SQLite 파일로 한 벌 더 만듭니다.
 #  - 이유 1: ACHILLES 는 결과 테이블을 DB 안에 "쓴다". 분석용 원본(DuckDB)은 건드리지 않으려고 분리.
-#            (실무에서도 CDM 스키마는 읽기 전용, 결과는 별도 results 스키마에 쓴다)
+#            (실무에서도 CDM 스키마는 읽기 전용, 결과는 별도 results 스키마에 씁니다)
 #  - 이유 2: 현재 Achilles + DuckDB 드라이버 조합은 결과 적재 단계에서 컬럼 대소문자 오류
-#            ("Column ANALYSIS_ID does not exist")가 난다. 직접 시도해 확인했고,
-#            OHDSI 가 Eunomia 기본으로 쓰는 SQLite 로 우회했다.
-#  이미 내려받은 data/GiBleed_5.3.zip 을 재사용하므로 추가 다운로드는 없다.
+#            ("Column ANALYSIS_ID does not exist")가 납니다. 직접 시도해 확인했고,
+#            OHDSI 가 Eunomia 기본으로 쓰는 SQLite 로 우회했습니다.
+#  이미 내려받은 data/GiBleed_5.3.zip 을 재사용하므로 추가 다운로드는 없습니다.
 if (file.exists(ach_db)) file.remove(ach_db)
 Eunomia::getDatabaseFile(
   datasetName  = "GiBleed",

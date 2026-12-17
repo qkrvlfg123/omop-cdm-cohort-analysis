@@ -1,5 +1,5 @@
 """
-compare_mimic_demo.py — 같은 SQL 을 "다른 CDM 데이터베이스"에 그대로 돌려 본다.
+compare_mimic_demo.py — 같은 SQL 을 "다른 CDM 데이터베이스"에 그대로 돌려 봅니다.
 
 실행:  python src/compare_mimic_demo.py     (프로젝트 루트에서)
 
@@ -10,18 +10,18 @@ compare_mimic_demo.py — 같은 SQL 을 "다른 CDM 데이터베이스"에 그�
                     https://physionet.org/content/mimic-iv-demo-omop/0.9/
 
 이 스크립트로 보여 주려는 것
-1) CDM 의 핵심 가치: 출처가 전혀 다른 두 DB 에 "똑같은 .sql 파일"이 수정 없이 실행된다.
+1) CDM 의 핵심 가치: 출처가 전혀 다른 두 DB 에 "똑같은 .sql 파일"이 수정 없이 실행됩니다.
    (sql/01_basic/b01, sql/02_intermediate/i02 를 그대로 재사용)
 2) 그러나 "구조가 같다 ≠ 내용이 같다". 테이블마다 채워진 정도가 달라서
-   DB 마다 가능한 분석이 다르다 → 분석 전 데이터 품질 점검이 필수인 이유.
+   DB 마다 가능한 분석이 다릅니다 → 분석 전 데이터 품질 점검이 필수인 이유.
 
 발견한 주의점 (README 에도 정리)
-- MIMIC demo 의 concept 테이블에는 MIMIC 자체 코드(2,000,000,000번대)만 들어 있다.
+- MIMIC demo 의 concept 테이블에는 MIMIC 자체 코드(2,000,000,000번대)만 들어 있습니다.
   표준 용어(SNOMED, RxNorm 등)는 라이선스 문제로 빠져 있어, OHDSI Athena 에서 별도로 받아
-  적재해야 concept 이름 조인과 concept_ancestor 롤업이 가능하다.
-  → concept JOIN 을 쓰는 쿼리(b03, b04 등)는 실행은 되지만 결과가 비거나 이름이 NULL 이다.
-- MIMIC 은 비식별화를 위해 날짜를 미래(2100년대)로 이동시켰다. 환자 내 간격은 보존되지만
-  달력 연도 분석(연도별 추세)은 의미가 없다.
+  적재해야 concept 이름 조인과 concept_ancestor 롤업이 가능합니다.
+  → concept JOIN 을 쓰는 쿼리(b03, b04 등)는 실행은 되지만 결과가 비거나 이름이 NULL 입니다.
+- MIMIC 은 비식별화를 위해 날짜를 미래(2100년대)로 이동시켰습니다. 환자 내 간격은 보존되지만
+  달력 연도 분석(연도별 추세)은 의미가 없습니다.
 """
 import re
 import sys
@@ -41,7 +41,7 @@ URL = ("https://physionet.org/static/published-projects/mimic-iv-demo-omop/"
 
 
 def load_mimic() -> duckdb.DuckDBPyConnection:
-    """MIMIC-IV demo OMOP CSV 를 내려받아(없으면) 메모리 DuckDB 에 테이블로 올린다."""
+    """MIMIC-IV demo OMOP CSV 를 내려받아(없으면) 메모리 DuckDB 에 테이블로 올립니다."""
     MIMIC_DIR.mkdir(parents=True, exist_ok=True)
     if not ZIP_PATH.exists():
         print("MIMIC-IV demo OMOP 다운로드 중 (약 10MB)...")
@@ -62,7 +62,7 @@ def load_mimic() -> duckdb.DuckDBPyConnection:
 
 
 def profile(con: duckdb.DuckDBPyConnection) -> dict:
-    """DB 하나의 '분석 가능성' 지표를 뽑는다. 두 DB 에 같은 SQL 을 쓴다."""
+    """DB 하나의 '분석 가능성' 지표를 뽑습니다. 두 DB 에 같은 SQL 을 씁니다."""
     one = lambda sql: con.execute(sql).fetchone()[0]
     return {
         "환자 수": one("SELECT COUNT(*) FROM person"),

@@ -9,7 +9,7 @@
 --   [0]         지표일 당일           → 포함 여부는 연구마다 다름. 반드시 명시해야 함
 --   [+1, +30]   단기 추적
 --   [+31, +365] 장기 추적
---   경계(<, <=)를 하루만 잘못 써도 사건이 이중 집계되거나 누락된다. 구간은 겹치지 않게.
+--   경계(<, <=)를 하루만 잘못 써도 사건이 이중 집계되거나 누락됩니다. 구간은 겹치지 않게.
 --
 -- 예제 : NSAID 코호트 환자의 지표일 전후 구간별 '급성 호흡기 감염' 진단 건수
 --        (work.cohort 는 sql/03_cohort/c03 에서 생성)
@@ -24,7 +24,7 @@ WITH events AS (
     JOIN condition_occurrence co
       ON co.person_id = c.subject_id
      AND co.condition_concept_id IN (40481087, 4112343, 260139)   -- 바이러스성 부비동염/인두염, 급성 기관지염
-     -- 필요한 범위만 JOIN 단계에서 잘라 낸다(±365일). 전체를 조인한 뒤 거르는 것보다 효율적.
+     -- 필요한 범위만 JOIN 단계에서 잘라 냅니다(±365일). 전체를 조인한 뒤 거르는 것보다 효율적.
      AND co.condition_start_date BETWEEN c.cohort_start_date - INTERVAL 365 DAY
                                      AND c.cohort_start_date + INTERVAL 365 DAY
 )
