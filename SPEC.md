@@ -35,7 +35,7 @@ README·`docs/design_notes.md` 에서 모아 한 곳에 적은 것. 실행 전�
 | 결과 | 위장관 출혈. 지표일 이후 1년 추적 |
 | 비교군 | celecoxib 대 diclofenac |
 | 균형 지표 | SMD (p-value 를 쓰지 않음) |
-| 발생률 | 누적 발생률과 인년당 발생률을 둘 다. Kaplan-Meier 는 라이브러리 없이 구현 |
+| 발생률 | 누적 발생률과 인년당 발생률을 둘입니다. Kaplan-Meier 는 라이브러리 없이 구현 |
 
 ## 4. 규칙
 
